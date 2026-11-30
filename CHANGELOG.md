@@ -1,3 +1,7 @@
+## v1.6.1 (2026-11-30)
+
+    - **fix(auth)**: full-string section regex matching (#69) (4d60cad)
+
 ## v1.6.0 (2026-08-03)
 
     - **feat(auth)**: resolve JWT username claims in auth (#60) (5c6972d)
