@@ -70,8 +70,9 @@ async def check_acl(
         permissions = acl.permissions
         filters: list = []  # TODO: implement filters later
 
-        # continue if the section does not apply
-        if section_regex and not re.match(section_regex, section):
+        # continue if the section does not apply (full-string match; an
+        # empty pattern fails closed for all non-empty sections)
+        if not re.fullmatch(section_regex, section):
             continue
 
         user_label = acl.resolved_user_label or acl.principal_name
