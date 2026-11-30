@@ -53,7 +53,7 @@ class SectionACL(BaseModel):
     Access control for sections matching a regex pattern.
 
     Attributes:
-        section_regex: Regex pattern for matching section names.
+        section_regex: Regex pattern for full-string matching of section names.
         permissions: List of granted permissions (e.g., ["read", "write"]).
         memo: Optional human-readable note describing this ACL entry.
         principal_name: auto-filled name of the principal (API key or OAuth client).

@@ -132,6 +132,123 @@ async def test_check_acl_tries_all_acls_raises_when_none_match():
         await check_acl(section="widgets", acls=acls, method="delete")
 
 
+# Regression tests for full-string section regex matching (spec #67, ticket #64)
+
+
+@pytest.mark.asyncio
+async def test_check_acl_section_regex_prefix_collision_no_match():
+    """
+    Tests that an unanchored pattern does not grant access via prefix matching.
+
+    Regression: "context1" must NOT grant access to section "context12".
+    """
+    acls = [SectionACL(section_regex="context1", permissions=["read"])]
+    result = await check_acl(
+        section="context12", acls=acls, method="read", raise_on_failure=False
+    )
+    assert result is False
+
+
+@pytest.mark.asyncio
+async def test_check_acl_section_regex_suffix_collision_no_match():
+    """
+    Tests that an unanchored pattern does not grant access via suffix matching.
+
+    Regression: "gets" must NOT grant access to section "widgets".
+    """
+    acls = [SectionACL(section_regex="gets", permissions=["read"])]
+    result = await check_acl(
+        section="widgets", acls=acls, method="read", raise_on_failure=False
+    )
+    assert result is False
+
+
+@pytest.mark.asyncio
+async def test_check_acl_section_regex_substring_no_match():
+    """
+    Tests that an unanchored pattern does not grant access via substring matching.
+
+    Regression: "idget" must NOT grant access to section "widgets".
+    """
+    acls = [SectionACL(section_regex="idget", permissions=["read"])]
+    result = await check_acl(
+        section="widgets", acls=acls, method="read", raise_on_failure=False
+    )
+    assert result is False
+
+
+@pytest.mark.asyncio
+async def test_check_acl_section_regex_exact_literal_match():
+    """
+    Tests that an exact literal pattern grants access to the matching section.
+    """
+    acls = [SectionACL(section_regex="widgets", permissions=["read"])]
+    result = await check_acl(section="widgets", acls=acls, method="read")
+    assert result is True
+
+
+@pytest.mark.asyncio
+async def test_check_acl_section_regex_anchored_pattern_match():
+    """
+    Tests that an explicitly anchored pattern continues to grant access.
+    """
+    acls = [SectionACL(section_regex=r"^widgets$", permissions=["read"])]
+    result = await check_acl(section="widgets", acls=acls, method="read")
+    assert result is True
+
+
+@pytest.mark.asyncio
+async def test_check_acl_section_regex_wildcard_match():
+    """
+    Tests that the explicit wildcard pattern grants access to any section.
+    """
+    acls = [SectionACL(section_regex=".*", permissions=["read"])]
+    result = await check_acl(section="anything", acls=acls, method="read")
+    assert result is True
+
+
+@pytest.mark.asyncio
+async def test_check_acl_section_regex_intentional_prefix_wildcard():
+    """
+    Tests that an intentional prefix wildcard grants access to prefixed
+    sections but not to shorter names.
+
+    "widgets.*" matches "widgets" and "widgets-admin", but not "widget".
+    """
+    acls = [SectionACL(section_regex="widgets.*", permissions=["read"])]
+    assert await check_acl(section="widgets", acls=acls, method="read") is True
+    assert await check_acl(section="widgets-admin", acls=acls, method="read") is True
+    result = await check_acl(
+        section="widget", acls=acls, method="read", raise_on_failure=False
+    )
+    assert result is False
+
+
+@pytest.mark.asyncio
+async def test_check_acl_section_regex_empty_pattern_no_match():
+    """
+    Tests that an empty section_regex grants access to no non-empty section.
+
+    Regression: an empty pattern must fail closed, not act as a wildcard.
+    """
+    acls = [SectionACL(section_regex="", permissions=["read"])]
+    result = await check_acl(
+        section="widgets", acls=acls, method="read", raise_on_failure=False
+    )
+    assert result is False
+
+
+@pytest.mark.asyncio
+async def test_check_acl_section_regex_empty_pattern_raises():
+    """
+    Tests that an empty section_regex raises AuthorizationError when
+    raise_on_failure is True (default).
+    """
+    acls = [SectionACL(section_regex="", permissions=["read"])]
+    with pytest.raises(AuthorizationError):
+        await check_acl(section="widgets", acls=acls, method="read")
+
+
 # Placeholders for future filter tests
 
 
