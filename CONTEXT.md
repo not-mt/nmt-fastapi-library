@@ -39,7 +39,7 @@ Repository modules are **first-class bounded contexts**, not examples. They are 
 |---|---|
 | **Horizontal concern** | Cross-cutting infrastructure (auth, caching, middleware) shared across multiple apps |
 | **Vertical repository** | Pre-built API client repository for a specific domain (widgets, gadgets) |
-| **SectionACL** | Access control rule that grants permissions (`*` or specific methods) for a section (regex-matched path) to a principal |
+| **SectionACL** | Access control rule that grants permissions (`*` or specific methods) for a section (full-string regex match) to a principal |
 | **AuthSuccess** | Common result type for successful authentication: `name`, `username`, and `acls` |
 | **AppCacheBase** | Swappable caching interface. Current implementation: Huey |
 | **ServiceDiscoverySettings** | Pydantic model that maps service names to `DiscoveredService` configs (base URL, timeouts, auth method, auth principal) |
