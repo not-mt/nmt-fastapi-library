@@ -16,6 +16,7 @@ ENV/
 /*.code-workspace
 /.local/
 /.vscode/
+/.scratch/
 *.swp
 *.swo
 *.log
