@@ -30,7 +30,7 @@ Create a virtual environment and install Poetry:
 
 ```bash
 test -d .venv || python -m venv .venv
-source .venv/Scripts/activate
+source .local/activate.env
 pip install poetry
 cp samples/poetry.toml .
 ```
@@ -65,7 +65,7 @@ These files will be excluded by `.gitignore`, and you may customize however you 
 
 - **nmt-fastapi-library.code-workspace**
   - Sensible defaults are specified here and may be customized as necessary
-  - A `terminal.integrated.defaultProfile.windows` is set to use the `.local/activate.env` file when starting new terminals
+  - `terminal.integrated.defaultProfile.windows` and `terminal.integrated.defaultProfile.linux` are set to use the `.local/activate.env` file when starting new terminals
 
 **NOTE:** You can update `PROJECTS` in `.local/activate.env` file manually, or you can use this command to update it for you. This will set the value to the parent directory of your current directory:
 
