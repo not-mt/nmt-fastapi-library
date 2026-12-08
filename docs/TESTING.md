@@ -1,6 +1,6 @@
 ## Testing Commands
 
-- Activate local environment: source .venv/Scripts/activate || source .venv/bin/activate
+- Activate local environment: source .local/activate.env (the entry point — resolves the per-OS venv: `.venv` on Windows, `.local/venv` on Linux)
 - Focused tests: poetry run pytest tests/path/to/test_file.py -k expression
 - Full tests: poetry run pytest
 - Coverage: poetry run pytest --cov --cov-report term-missing tests
