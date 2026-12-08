@@ -6,12 +6,8 @@
   ],
   "settings": {
     "files.eol": "\n",
-    "ruff.interpreter": [
-      ".venv/Scripts/python.exe"
-    ],
-    "python.terminal.activateEnvironment": true,
-    "python.terminal.activateEnvInCurrentTerminal": true,
-    "python.defaultInterpreterPath": ".venv/Scripts/python.exe",
+    "python.terminal.activateEnvironment": false,
+    "python.terminal.activateEnvInCurrentTerminal": false,
     "python.autoComplete.extraPaths": [
       //"./src",
     ],
@@ -26,6 +22,9 @@
       "**/__pycache__": true,
     },
     "workbench.panel.defaultLocation": "bottom",
+    // Two-artifact seam: both terminal profiles source .local/activate.env,
+    // which sources the shared .local/activate machinery. No OS-specific
+    // interpreter is pinned here — the machinery finds the venv.
     "terminal.integrated.profiles.windows": {
       "Git Bash (activate.env)": {
         "path": "C:/Program Files/Git/bin/bash.exe",
@@ -44,6 +43,16 @@
         ]
       }
     },
-    "terminal.integrated.defaultProfile.windows": "Git Bash (activate.env)"
+    "terminal.integrated.defaultProfile.windows": "Git Bash (activate.env)",
+    "terminal.integrated.profiles.linux": {
+      "bash (activate.env)": {
+        "path": "bash",
+        "args": [
+          "--rcfile",
+          "./.local/activate.env"
+        ]
+      }
+    },
+    "terminal.integrated.defaultProfile.linux": "bash (activate.env)"
   }
 }

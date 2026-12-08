@@ -26,11 +26,28 @@ git clone https://github.com/not-mt/nmt-fastapi-library.git
 cd nmt-fastapi-library
 ```
 
-Create a virtual environment and install Poetry:
+Copy the activation sample into place — the entry point the block below
+sources is the values sample; the live `.local/` files are per-machine
+and gitignored. Set your `PROJECTS` value in `.local/activate.env` — the
+note in the optional section below explains the rest of the shape,
+including where the machinery comes from:
 
 ```bash
-test -d .venv || python -m venv .venv
-source .venv/Scripts/activate
+cp -urv samples/.local .
+```
+
+Create a virtual environment and install Poetry. The venv goes where the
+entry point's `VENV_DIR` points — `.venv` on Windows, `.local/venv` on
+Linux — and sourcing the entry point activates it, so Poetry installs
+into the venv:
+
+```bash
+case "$(uname -s 2>/dev/null)" in
+  MINGW*|MSYS*|CYGWIN*) VENV_DIR=".venv" ;;
+  *)                    VENV_DIR=".local/venv" ;;
+esac
+test -d "$VENV_DIR" || python -m venv "$VENV_DIR"
+source .local/activate.env
 pip install poetry
 cp samples/poetry.toml .
 ```
@@ -65,17 +82,9 @@ These files will be excluded by `.gitignore`, and you may customize however you 
 
 - **nmt-fastapi-library.code-workspace**
   - Sensible defaults are specified here and may be customized as necessary
-  - A `terminal.integrated.defaultProfile.windows` is set to use the `.local/activate.env` file when starting new terminals
+  - `terminal.integrated.defaultProfile.windows` and `terminal.integrated.defaultProfile.linux` are set to use the `.local/activate.env` file when starting new terminals
 
-**NOTE:** You can update `PROJECTS` in `.local/activate.env` file manually, or you can use this command to update it for you. This will set the value to the parent directory of your current directory:
-
-```bash
-# get the parent directory, and replace /c/path with C:/path
-rpd=$(dirname "$(pwd)" | sed -E 's|^/([a-z])|\U\1:|')
-sed \
-  -e 's|# export PROJECTS=".*FIXME.*$|export PROJECTS="'"$rpd"'"|' \
-  -i .local/activate.env
-```
+**NOTE:** The copied `.local/activate.env` is the values sample — set your values in it. At minimum, replace the per-OS `PROJECTS` placeholders with the root path to your software projects on each OS (the same repo is reached at a different path on the Windows host and inside the Linux container), and set the commented model pair if you use it. The file's header explains where the machinery comes from: this repo tracks values only, so copy the source repo's central `scripts/activate` to `.local/activate` beside your live values file — without it, the entry point does not resolve.
 
 Test the activate script:
 
