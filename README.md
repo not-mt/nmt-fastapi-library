@@ -26,10 +26,27 @@ git clone https://github.com/not-mt/nmt-fastapi-library.git
 cd nmt-fastapi-library
 ```
 
-Create a virtual environment and install Poetry:
+Copy the activation sample into place — the entry point the block below
+sources is the values sample; the live `.local/` files are per-machine
+and gitignored. Set your `PROJECTS` value in `.local/activate.env` — the
+note in the optional section below explains the rest of the shape,
+including where the machinery comes from:
 
 ```bash
-test -d .venv || python -m venv .venv
+cp -urv samples/.local .
+```
+
+Create a virtual environment and install Poetry. The venv goes where the
+entry point's `VENV_DIR` points — `.venv` on Windows, `.local/venv` on
+Linux — and sourcing the entry point activates it, so Poetry installs
+into the venv:
+
+```bash
+case "$(uname -s 2>/dev/null)" in
+  MINGW*|MSYS*|CYGWIN*) VENV_DIR=".venv" ;;
+  *)                    VENV_DIR=".local/venv" ;;
+esac
+test -d "$VENV_DIR" || python -m venv "$VENV_DIR"
 source .local/activate.env
 pip install poetry
 cp samples/poetry.toml .
